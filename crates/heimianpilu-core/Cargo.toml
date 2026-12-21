@@ -1,0 +1,22 @@
+[package]
+name = "heimianpilu-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Black-faced Spoonbill (heimianpilu) — pure-Rust Post-Quantum Hybrid Double Ratchet E2E forward-secret sessions, Group Sender Keys with epoch rotation, sliding-window anti-replay, large-payload chunking, and BLAKE3 transcript chain"
+
+[dependencies]
+base64 = "0.22"
+blake3 = { version = "1", default-features = false, features = ["std", "pure"] }
+chacha20poly1305 = "0.10"
+fips203 = "0.4"
+hex = "0.4"
+hkdf = "0.12"
+rand_core = { version = "0.6", features = ["getrandom"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+subtle = "2"
+thiserror = "2"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+zeroize = { version = "1", features = ["derive"] }

@@ -1,0 +1,130 @@
+name: Release CLI Binaries
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to attach binaries to (e.g. v0.1.0)'
+        required: false
+        default: 'v0.1.0'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.asset_suffix }} (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            asset_suffix: macos-arm64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            asset_suffix: macos-x86_64
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset_suffix: linux-x86_64
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"; [ -z "$TAG" ] && TAG="v0.1.0"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target/${{ matrix.target }}
+          key: ${{ runner.os }}-${{ matrix.target }}-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.target }}-cargo-
+      - name: Build heimianpilu-cli (${{ matrix.target }})
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: |
+          cargo build --release --locked -p heimianpilu-cli --target ${{ matrix.target }}
+          ls -lh "target/${{ matrix.target }}/release/heimianpilu"
+      - name: Smoke-test native binary
+        if: matrix.target != 'x86_64-apple-darwin'
+        run: |
+          "./target/${{ matrix.target }}/release/heimianpilu" info
+          "./target/${{ matrix.target }}/release/heimianpilu" bench --iterations 30
+      - name: Package tarball
+        shell: bash
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          ARCHIVE="heimianpilu-${TAG}-${{ matrix.asset_suffix }}.tar.gz"
+          STAGE="stage-${{ matrix.asset_suffix }}"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE"
+          cp "target/${{ matrix.target }}/release/heimianpilu" "$STAGE/heimianpilu"
+          chmod +x "$STAGE/heimianpilu"
+          cp README.md LICENSE THIRD_PARTY_NOTICES.md "$STAGE/"
+          mkdir -p release-dist
+          tar -czf "release-dist/${ARCHIVE}" -C "$STAGE" heimianpilu README.md LICENSE THIRD_PARTY_NOTICES.md
+          ls -lh "release-dist/${ARCHIVE}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.asset_suffix }}
+          path: release-dist/heimianpilu-*.tar.gz
+          retention-days: 7
+
+  publish:
+    name: Publish Release Assets & SHA256SUMS
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve release tag
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"; [ -z "$TAG" ] && TAG="v0.1.0"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-assets
+        run: |
+          sha256sum heimianpilu-*.tar.gz | sort -k2 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Upload assets to GitHub Release
+        working-directory: release-assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" heimianpilu-*.tar.gz SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" heimianpilu-*.tar.gz SHA256SUMS.txt \
+              --title "heimianpilu $TAG" \
+              --generate-notes
+          fi

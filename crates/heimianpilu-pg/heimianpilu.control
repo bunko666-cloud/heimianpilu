@@ -1,0 +1,5 @@
+comment = 'Black-faced Spoonbill (heimianpilu) — pure-Rust Post-Quantum Hybrid Double Ratchet E2E messaging, Group Sender Keys, anti-replay window, chunking, and BLAKE3 transcript chain'
+default_version = '@CARGO_VERSION@'
+module_pathname = '$libdir/heimianpilu'
+relocatable = false
+superuser = false

@@ -1,0 +1,18 @@
+[package]
+name = "heimianpilu-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Black-faced Spoonbill (heimianpilu) — standalone CLI and 3-pane ratatui TUI for Post-Quantum Hybrid Double Ratchet E2E messaging, Group Sender Keys, anti-replay, chunking, and transcript chain"
+
+[[bin]]
+name = "heimianpilu"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.28"
+heimianpilu-core = { path = "../heimianpilu-core" }
+ratatui = "0.29"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

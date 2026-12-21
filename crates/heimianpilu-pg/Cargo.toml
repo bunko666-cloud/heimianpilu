@@ -1,0 +1,26 @@
+[package]
+name = "heimianpilu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Black-faced Spoonbill (heimianpilu) — PostgreSQL 19 pure-Rust Post-Quantum Hybrid Double Ratchet E2E forward-secret sessions, Group Sender Keys, sliding-window anti-replay, chunking, and transcript audit chain extension"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[[bin]]
+name = "pgrx_embed_heimianpilu"
+path = "./src/bin/pgrx_embed.rs"
+
+[features]
+default = ["pg19"]
+pg19 = ["pgrx/pg19", "pgrx-tests/pg19"]
+pg_test = []
+
+[dependencies]
+heimianpilu-core = { path = "../heimianpilu-core" }
+pgrx = "=0.19.5"
+serde_json = "1"
+
+[dev-dependencies]
+pgrx-tests = "=0.19.5"

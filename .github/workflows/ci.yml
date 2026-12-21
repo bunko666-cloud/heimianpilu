@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+
+jobs:
+  test-core-and-cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Test heimianpilu-core and heimianpilu-cli (including TUI TestBackend)
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: cargo test -p heimianpilu-core -p heimianpilu-cli
+      - name: Build release CLI and smoke test
+        env:
+          RUSTFLAGS: "-D warnings"
+        run: |
+          cargo build --release -p heimianpilu-cli
+          ./target/release/heimianpilu info
+          ./target/release/heimianpilu prekey-gen --peer-id tokyo-sales --kid pk-ci
+          ./target/release/heimianpilu bench --iterations 50
