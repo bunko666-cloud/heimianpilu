@@ -1,3 +1,5 @@
+> **Renamed & Archived**: To avoid Chinese species-name duplication with Taiwan Wildlife PostgreSQL Extension #11 (`pilu`), this project has been renamed to **黑翅鳶 (`heichiyuan`, SQL prefix `hcy_`)** and moved to **[bunko666-cloud/heichiyuan](https://github.com/bunko666-cloud/heichiyuan)**.
+
 # heimianpilu (黑面琵鷺 / Black-faced Spoonbill)
 
 <p align="center"><img src="docs/logo.png" width="180" alt="heimianpilu logo" /></p>
