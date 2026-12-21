@@ -1,5 +1,7 @@
 # heimianpilu (黑面琵鷺 / Black-faced Spoonbill)
 
+<p align="center"><img src="docs/logo.png" width="180" alt="heimianpilu logo" /></p>
+
 Pure-Rust PostgreSQL 19 extension, standalone CLI, and interactive 3-pane `ratatui` TUI for **Post-Quantum Hybrid Double Ratchet E2E Forward-Secret Sessions**, **Enterprise Group Sender Keys with Epoch Rotation**, **Sliding-Window Anti-Replay & Gap Detection**, **Large-Payload Chunking/Reassembly**, and **BLAKE3 Conversation Transcript Hash Chains**.
 
 Part of the **Taiwan Wildlife PostgreSQL 19 Extension Family (#22)**, designed to pair directly with **#20 Formosan Flying Fox (`hufu`)** and **#21 Crested Serpent Eagle (`daguanjiu`)** to form an end-to-end zero-trust enterprise security stack inside PostgreSQL 19.
